@@ -274,7 +274,7 @@ abstract final class TrainerData {
       picture: 'https://reqres.in/img/faces/2-image.jpg',
       rating: 4.5,
       description:
-          'Unleash your inner swordsman with Roronoa Zoro. With his expert guidance, you\'ll learn the art of three-sword style and become a master of the blade.',
+          'Unleash your inner swordsman with Roronoa Zoro. With his expert guidance, you\\'ll learn the art of three-sword style and become a master of the blade.',
     ),
     Trainer(
       name: 'Nami',
@@ -282,7 +282,7 @@ abstract final class TrainerData {
       picture: 'https://reqres.in/img/faces/3-image.jpg',
       rating: 5.0,
       description:
-          'Navigate the seas of fitness with Nami, your expert navigator. She\'ll help you chart a course to optimal health and wellness.',
+          'Navigate the seas of fitness with Nami, your expert navigator. She\\'ll help you chart a course to optimal health and wellness.',
     ),
     Trainer(
       name: 'Sanji',
@@ -290,7 +290,7 @@ abstract final class TrainerData {
       picture: 'https://reqres.in/img/faces/4-image.jpg',
       rating: 2.0,
       description:
-          'Join Sanji in the kitchen of fitness. He\'ll teach you the importance of a balanced diet and the culinary secrets to a healthier lifestyle.',
+          'Join Sanji in the kitchen of fitness. He\\'ll teach you the importance of a balanced diet and the culinary secrets to a healthier lifestyle.',
     ),
     Trainer(
       name: 'Tony Tony Chopper',
@@ -345,12 +345,14 @@ abstract final class TrainerData {
   static const List<Article> articles = <Article>[
     Article(
       name: 'Exercise and the Brain',
-      description: 'Lorem ipsum dolor sit amet, ... (lengkap di repo)',
+      description:
+          'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
       pictureAsset: AppAssets.sampleDumbbell,
     ),
     Article(
       name: '5 Benefits of HIIT',
-      description: 'Lorem ipsum dolor sit amet, ... (lengkap di repo)',
+      description:
+          'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
       pictureAsset: AppAssets.sampleExercisePic,
     ),
   ];

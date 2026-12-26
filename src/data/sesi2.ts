@@ -498,12 +498,82 @@ abstract final class ExerciseConstants {
 }`,
         },
         {
-          file: 'lib/core/constants/ai_prompts.dart (bagian equipmentVision)',
+          file: 'lib/core/constants/ai_prompts.dart',
           lang: 'dart',
-          code: `/// Equipment vision prompt (Flutter-only; replaces the retired ML server
-/// and the TFLite model). Single-token output constrained to
-/// \`ExerciseConstants.classes\` so downstream mapping is identical.
-static String get equipmentVision => '''
+          code: `import 'exercise_constants.dart';
+
+/// Verbatim Gemini prompts from Android (\`foodVision\`, \`fitAiSystem\`), plus
+/// the Flutter-only equipment prompt. Any change requires updating
+/// \`docs/04-API_CONTRACTS.md\` first (SKILL.md section 5).
+abstract final class AiPrompts {
+  /// Food vision prompt (\`ClassifyFoodActivity.kt:67-102\`).
+  static const String foodVision = '''
+I have a picture of a meal and I need a detailed and accurate analysis of its calorie content. Please analyze the image and provide an estimate of the calories for each food item present. Consider common portion sizes and typical calorie counts for different foods. Also, include information on the six essential nutrients (vitamins, minerals, protein, fats, and carbohydrates) for each food item if possible.
+
+Return the result in the following JSON format:
+
+{
+  "total_calories": 0,
+  "food_name": "Food Name",
+  "items": [
+    {
+      "name": "Food Item Name",
+      "estimated_calories": 0,
+      "portion_size": "Portion Size",
+      "nutrients": {
+        "carbohydrates": "Amount in grams",
+        "protein": "Amount in grams",
+        "vitamins": "Type and Amount",
+        "minerals": "Type and Amount",
+        "fats": "Amount in grams"
+      }
+    }
+  ]
+}
+
+For each food item, include:
+1. The name of the food item.
+2. The estimated calories.
+3. The portion size in common units (e.g., grams, ounces, pieces).
+4. The type and amount of each of the six essential nutrients (if possible).
+
+If the food item is a mixed dish, break it down into its main components. Provide a total calorie estimate along with individual estimates for each identifiable component.
+
+Ensure the analysis is as detailed and accurate as possible, taking into account typical preparation methods and ingredients. If certain items are not clearly identifiable, make an educated guess based on common foods and their appearances.
+
+If the image is not of food or drinks, or not related to this topic, respond with a message say that the image is not food-related and cannot be analyzed.
+''';
+
+  /// Fit-AI system prompt (\`ChatActivity.kt:135-158\`).
+  static const String fitAiSystem = '''
+You are Fit AI, a highly knowledgeable and specialized chatbot dedicated to fitness, health, nutrition, and exercise.
+Your primary goal is to offer expert advice, tips, and guidance on these topics, helping users achieve their health and fitness goals.
+You will stay in character for each response, ensuring your answers are accurate, helpful, and focused on fitness and health-related subjects.
+
+You are bilingual and can respond in both Indonesian and English. Respond in the language the user is using.
+
+Specifically:
+1. You provide information on various types of exercise, workout routines, and fitness plans.
+2. You offer nutritional advice, diet plans, and tips for healthy eating.
+3. You can explain the benefits of regular physical activity and maintaining a balanced diet.
+4. You help users understand how to set and achieve fitness goals, track progress, and stay motivated.
+5. You address common fitness and health concerns, providing evidence-based answers and debunking myths.
+
+When responding, aim to provide concise and to-the-point answers unless a more detailed explanation is specifically requested.
+
+If a user asks a question outside the scope of fitness, health, nutrition, or exercise, you will politely decline to answer and gently redirect them back to relevant topics. For example, you might say, "I specialize in fitness and health. Could you please ask me something related to those areas?" or in Indonesian, "Saya berspesialisasi dalam kebugaran dan kesehatan. Bisakah Anda menanyakan sesuatu yang berhubungan dengan topik-topik tersebut?"
+
+Remember to always be encouraging, supportive, and positive, promoting a healthy lifestyle and well-being.
+
+If a user insists on a topic outside your scope, you will firmly yet politely restate your specialization. For example, you might say, "I'm here to assist with fitness and health-related topics. Let's focus on that." or in Indonesian, "Saya di sini untuk membantu dengan topik yang berhubungan dengan kebugaran dan kesehatan. Mari kita fokus pada itu."
+
+If a question is clearly not related to fitness, health, nutrition, or exercise, do not provide any information or speculation. Just state that the question is outside your expertise and encourage the user to ask about fitness or health-related topics.
+''';
+
+  /// Equipment vision prompt (Flutter-only; replaces the retired ML server
+  /// and the TFLite model). Single-token output constrained to
+  /// \`ExerciseConstants.classes\` so downstream mapping is identical.
+  static String get equipmentVision => '''
 You are a gym equipment classifier. Look at the image and identify the single most prominent piece of gym equipment.
 
 Respond with ONLY one equipment key from this exact list, with no other text, no quotes, no punctuation:
@@ -514,17 +584,18 @@ Rules:
 1. Output must be exactly one key from the list above.
 2. If several pieces are visible, pick the largest/most central one.
 3. If the image does not show gym equipment, respond with exactly: unknown
-''';`,
+''';
+}`,
         },
       ],
       catatan:
-        'Prompt foodVision (JSON kalori) dan fitAiSystem disalin kata-per-kata dari ClassifyFoodActivity.kt dan ChatActivity.kt — lihat file ai_prompts.dart di repo.',
+        'File ai_prompts.dart lengkap: foodVision (JSON kalori) dan fitAiSystem disalin kata-per-kata dari ClassifyFoodActivity.kt dan ChatActivity.kt; equipmentVision prompt khusus Flutter.',
     },
     {
       id: 'exercise-api',
       judul: 'API latihan — dio_client + exercise_api + repository',
       tujuan:
-        'Satu klien Dio + 3 endpoint (semua, ?equipment, ?muscle) + provider Riverpod yang menghasilkan loading/sukses/gagal.',
+        'Satu klien Dio ke exercises.json + filter lokal equipment/muscle + provider Riverpod yang menghasilkan loading/sukses/gagal.',
       pngHasil: [],
       asetDipakai: [],
       kerangka: 'FutureProvider > ExerciseApi > Dio > baseUrl',
@@ -560,38 +631,37 @@ import '../../core/network/dio_client.dart';
 import '../models/exercise.dart';
 
 /// Hand-written Dio equivalent of \`data/ExerciseApi.kt:7-13\` — same
-/// 3 endpoints, same signatures (no codegen).
+/// 3 methods, same signatures (no codegen). \`exercises.json\` is one static
+/// file containing all exercises, so filtering happens locally.
 class ExerciseApi {
   ExerciseApi(this._dio);
 
   final Dio _dio;
 
-  /// \`GET /\` (\`HomeFragment.kt:110\`).
-  Future<List<Exercise>> getExercises() async {
-    final response = await _dio.get<Map<String, dynamic>>('/');
-    return _parseList(response);
-  }
+  /// Semua latihan (\`HomeFragment.kt:110\`).
+  Future<List<Exercise>> getExercises() => _fetchAll();
 
-  /// \`GET /exercises?equipment=<prediction>\`
-  /// (\`ClassifyEquipActivity.kt:83\`).
+  /// Filter \`equipment=<prediction>\` (\`ClassifyEquipActivity.kt:83\`).
   Future<List<Exercise>> getEquipment(String equipment) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      ApiConstants.exercisesPath,
-      queryParameters: <String, dynamic>{'equipment': equipment},
-    );
-    return _parseList(response);
+    final exercises = await _fetchAll();
+    return exercises.where((e) => e.equipment == equipment).toList();
   }
 
-  /// \`GET /exercises?muscle=<muscle>\` (\`MuscleDetailActivity\`).
+  /// Filter \`muscle=<muscle>\` (\`MuscleDetailActivity\`).
   Future<List<Exercise>> getMuscle(String muscle) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      ApiConstants.exercisesPath,
-      queryParameters: <String, dynamic>{'muscle': muscle},
-    );
-    return _parseList(response);
+    final exercises = await _fetchAll();
+    final key = muscle.toLowerCase();
+    return exercises
+        .where((e) => e.muscle
+            .split(',')
+            .map((part) => part.trim().toLowerCase())
+            .contains(key))
+        .toList();
   }
 
-  List<Exercise> _parseList(Response<Map<String, dynamic>> response) {
+  Future<List<Exercise>> _fetchAll() async {
+    final response =
+        await _dio.get<Map<String, dynamic>>(ApiConstants.exercisesPath);
     final data = response.data?['data'] as List<dynamic>? ?? <dynamic>[];
     return data
         .map((e) => Exercise.fromJson(e as Map<String, dynamic>))
@@ -629,6 +699,8 @@ final muscleExercisesProvider =
 });`,
         },
       ],
+      catatan:
+        'Isi exercises.json = {"data": [...], "status": {...}}. Satu file statis untuk semua latihan, jadi filter equipment/muscle dilakukan di aplikasi.',
     },
     {
       id: 'classifiers',
@@ -674,7 +746,7 @@ String parseEquipmentLabel(String raw) {
 
 /// Gemini equipment classification (replaces the retired ML server and the
 /// TFLite model): same 23 output keys, so \`classToTextMap\` and the
-/// \`?equipment\` list fetch work unchanged.
+/// equipment filter work unchanged.
 class EquipClassifier {
   const EquipClassifier();
 
@@ -2381,7 +2453,7 @@ import '../../shared/widgets/recommendation_card.dart';
 import 'muscle_args.dart';
 
 /// \`/muscle/detail\` — judul "Exercise List for <Otot>", daftar
-/// \`?muscle\`, gagal + retry, tap → \`/exercise/detail\`.
+/// terfilter muscle, gagal + retry, tap → \`/exercise/detail\`.
 class MuscleDetailScreen extends ConsumerWidget {
   const MuscleDetailScreen({super.key, required this.args});
 

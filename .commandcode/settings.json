@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(node \"C:\\Users\\Fnilvu\\AppData\\Local\\Temp\\commandcode\\D--Mobile-Programming-Desember-2026-fitpedia\\4d96c0a0-aeef-4e20-b3ea-c126bf5e3b16\\scratchpad\\compare.mjs\")"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

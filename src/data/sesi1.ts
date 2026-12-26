@@ -793,7 +793,7 @@ abstract final class AppStrings {
     },
     {
       id: 'api-constants',
-      judul: 'lib/core/constants/api_constants.dart — alamat server + kunci',
+      judul: 'lib/core/constants/api_constants.dart — alamat API latihan + kunci',
       tujuan:
         'Satu-satunya tempat menyimpan URL dan kunci. Rahasia dibaca dari --dart-define (file .env.json).',
       pngHasil: [],
@@ -806,10 +806,10 @@ abstract final class AppStrings {
 /// \`data/RetrofitInstance.kt\`, \`data/ExerciseApi.kt\`.
 /// Secrets arrive via \`--dart-define\`, never hardcoded.
 abstract final class ApiConstants {
-  // Exercise API (\`RetrofitInstance.kt:8\`, \`ExerciseApi.kt:7\`).
+  // Exercises data (\`RetrofitInstance.kt:8\`, \`ExerciseApi.kt:7\`).
   static const String exerciseBaseUrl =
-      'https://exercise-crng4qpv6q-et.a.run.app';
-  static const String exercisesPath = '/exercises';
+      'https://fnilvuwu.github.io/gym-api';
+  static const String exercisesPath = '/exercises.json';
 
   // Gemini (\`ClassifyFoodActivity.kt:28\`, \`ChatActivity.kt:114\`).
   static const String geminiModel = 'gemini-1.5-flash';
